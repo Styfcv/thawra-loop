@@ -1,0 +1,41 @@
+name: loop
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: minutes to push
+        required: false
+        default: "345"
+
+concurrency:
+  group: thawra-stream
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  stream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: get loop
+        run: |
+          set -e
+          for i in 0 1 2 3; do
+            curl -fsSL -o "p$i" "https://github.com/${GITHUB_REPOSITORY}/releases/download/v1/cycle.part0$i"
+          done
+          cat p0 p1 p2 p3 > cycle.mp4
+          ls -l cycle.mp4
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 cycle.mp4
+      - name: push
+        env:
+          KEY: ${{ secrets.YT_STREAM_KEY }}
+          MINS: ${{ github.event.inputs.minutes || '345' }}
+        run: |
+          set -e
+          if [ -z "$KEY" ]; then echo "stream key missing"; exit 1; fi
+          timeout --signal=INT "${MINS}m" ffmpeg -hide_banner -loglevel warning -re -stream_loop -1 -i cycle.mp4 -c copy -f flv -flvflags no_duration_filesize "rtmp://a.rtmp.youtube.com/live2/$KEY" || true
