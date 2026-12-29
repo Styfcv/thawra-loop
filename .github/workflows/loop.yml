@@ -27,7 +27,13 @@ jobs:
           set -e
           curl -fsSL -o cycle.mp4 "https://github.com/${GITHUB_REPOSITORY}/releases/download/v1/cycle.mp4"
           ls -l cycle.mp4
-          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 cycle.mp4
+      - name: get ffmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ffmpeg
+          fi
+          ffmpeg -version | head -1
       - name: push
         env:
           KEY: ${{ secrets.YT_STREAM_KEY }}
