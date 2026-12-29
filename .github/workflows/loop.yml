@@ -25,10 +25,7 @@ jobs:
       - name: get loop
         run: |
           set -e
-          for i in 0 1 2 3; do
-            curl -fsSL -o "p$i" "https://github.com/${GITHUB_REPOSITORY}/releases/download/v1/cycle.part0$i"
-          done
-          cat p0 p1 p2 p3 > cycle.mp4
+          curl -fsSL -o cycle.mp4 "https://github.com/${GITHUB_REPOSITORY}/releases/download/v1/cycle.mp4"
           ls -l cycle.mp4
           ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 cycle.mp4
       - name: push
