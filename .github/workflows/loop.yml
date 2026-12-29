@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   stream:
@@ -32,6 +32,15 @@ jobs:
             "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/loop.yml/dispatches" \
             -d '{"ref":"main"}') || code=000
           echo "queued next run: HTTP $code"
+      - name: keep the schedule awake
+        continue-on-error: true
+        run: |
+          git config user.name "loop"
+          git config user.email "loop@users.noreply.github.com"
+          date -u > last-run.txt
+          git add last-run.txt
+          git commit -m "run $(date -u +%Y-%m-%dT%H:%M)" || exit 0
+          git push
       - name: get loop
         run: |
           set -e
