@@ -44,7 +44,7 @@ jobs:
       - name: get loop
         run: |
           set -e
-          curl -fsSL -o cycle.mp4 "https://github.com/${GITHUB_REPOSITORY}/releases/download/v1/cycle.mp4"
+          curl -fsSL -o cycle.mp4 "https://github.com/${GITHUB_REPOSITORY}/releases/download/v2/cycle.mp4"
           ls -l cycle.mp4
       - name: get ffmpeg
         run: |
